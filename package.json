@@ -1,0 +1,12 @@
+{
+  "name": "insta-engagement",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Instagram Lead Inbox for @aisha.insurance: surfaces genuine insurance comments and DMs and lets Manas reply.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

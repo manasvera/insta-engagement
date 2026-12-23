@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Instagram Lead Inbox — @aisha.insurance</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #14181d; }
+  header { padding: 20px; background: #fff; border-bottom: 1px solid #e3e6ea; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px; display: grid; gap: 14px; }
+  .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 14px; padding: 16px; }
+  .meta { color: #68707a; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .urgent { background: #ffe1e1; } .hot { background: #ffe9c9; } .question { background: #e1ecff; }
+  textarea { width: 100%; min-height: 64px; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid #ccd2da; box-sizing: border-box; }
+  button { margin-top: 10px; padding: 9px 16px; border: 0; border-radius: 999px; background: #14181d; color: #fff; cursor: pointer; }
+  .flag { color: #b3261e; font-size: 13px; }
+</style>
+</head>
+<body>
+<header><h1>Instagram Lead Inbox</h1><div class="meta">@aisha.insurance — genuine insurance comments &amp; DMs only</div></header>
+<main id="queue">Loading…</main>
+<script>
+async function load() {
+  const { leads } = await (await fetch('/api/leads?status=new')).json();
+  const queue = document.getElementById('queue');
+  if (!leads.length) { queue.textContent = 'No new genuine leads right now.'; return; }
+  queue.innerHTML = '';
+  for (const lead of leads) {
+    const card = document.createElement('section');
+    card.className = 'card';
+    card.innerHTML = `
+      <span class="badge ${lead.category}">${lead.category}</span>
+      <span class="meta">${lead.source} · @${lead.username || 'unknown'} · ${new Date(lead.createdAt).toLocaleString('en-IN')}</span>
+      <p></p>
+      ${lead.flags?.length ? `<div class="flag">⚠ ${lead.flags.join(', ')} — consider hiding after capturing the lead</div>` : ''}
+      <textarea></textarea>
+      <button>Send reply</button>`;
+    card.querySelector('p').textContent = lead.text;
+    const box = card.querySelector('textarea');
+    box.value = lead.suggestedReply || '';
+    card.querySelector('button').onclick = async () => {
+      const res = await fetch(`/api/leads/${encodeURIComponent(lead.id)}/reply`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: box.value, channel: lead.source }),
+      });
+      alert(res.ok ? 'Reply sent' : 'Send failed — check server logs');
+      load();
+    };
+    queue.appendChild(card);
+  }
+}
+load();
+</script>
+</body>
+</html>
